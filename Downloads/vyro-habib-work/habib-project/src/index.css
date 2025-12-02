@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  @apply min-h-screen bg-slate-950 text-white antialiased;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    sans-serif;
+}
+
+#root {
+  @apply min-h-screen;
+}
+
+/* ---------- Masonry layout (multicolumn) ---------- */
+.masonry {
+  /* Responsive column counts */
+  column-count: 1;
+  column-gap: 2rem; /* space between columns */
+  column-fill: balance; /* try to balance heights */
+}
+
+@media (min-width: 640px) { /* sm */
+  .masonry {
+    column-count: 2;
+  }
+}
+
+@media (min-width: 1280px) { /* xl */
+  .masonry {
+    column-count: 3;
+  }
+}
+
+/* Each item must avoid breaking and have bottom spacing */
+.masonry-item {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  -moz-column-break-inside: avoid;
+  display: inline-block;   /* ensure proper flow in columns */
+  width: 100%;             /* take full column width */
+  margin: 0 0 2rem;        /* vertical gap between items */
+}
+
+/* Optional: subtle card shadow helper (used by your cards) */
+.shadow-card {
+  box-shadow: 0 12px 30px -12px rgba(2, 6, 23, 0.45);
+}
+
+/* Optional: simple fade-up animation you referenced */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.35s ease both;
+}
