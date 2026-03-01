@@ -1,0 +1,78 @@
+name: Daily Gmail Sync
+
+on:
+  schedule:
+    # Run every day at 2 AM UTC (adjust time as needed)
+    - cron: '0 2 * * *'
+  # Allow manual trigger from GitHub Actions tab
+  workflow_dispatch:
+
+jobs:
+  sync-gmail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180  # 3 hour timeout for large syncs
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Create service account file
+        env:
+          SERVICE_ACCOUNT_JSON: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+        run: |
+          echo "$SERVICE_ACCOUNT_JSON" > service_account.json
+
+      - name: Create .env file
+        env:
+          SERVICE_ACCOUNT_USER_EMAIL: ${{ secrets.SERVICE_ACCOUNT_USER_EMAIL }}
+          DB_URL: ${{ secrets.DB_URL }}
+          GMAIL_WORKERS: ${{ secrets.GMAIL_WORKERS || '5' }}
+          GMAIL_INTER_REQUEST_MS: ${{ secrets.GMAIL_INTER_REQUEST_MS || '300' }}
+        run: |
+          cat > .env << EOF
+          SERVICE_ACCOUNT_USER_EMAIL=$SERVICE_ACCOUNT_USER_EMAIL
+          DB_URL=$DB_URL
+          GMAIL_WORKERS=$GMAIL_WORKERS
+          GMAIL_INTER_REQUEST_MS=$GMAIL_INTER_REQUEST_MS
+          GMAIL_MAX_RETRIES=5
+          GMAIL_BASE_BACKOFF_MS=1000
+          EOF
+
+      - name: Run Gmail Sync Pipeline
+        run: npm run pipeline
+        timeout-minutes: 180
+
+      - name: Commit and push data if changed
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+
+          # Check if there are changes
+          if [[ -n $(git status -s) ]]; then
+            echo "Changes detected, committing..."
+            git add -A
+            git commit -m "chore: auto-sync Gmail data - $(date +'%Y-%m-%d %H:%M:%S UTC')"
+            git push
+          else
+            echo "No changes detected"
+          fi
+
+      - name: Notify on failure
+        if: failure()
+        run: |
+          echo "❌ Gmail sync failed. Check the logs above for details."
+          exit 1
+
+      - name: Notify on success
+        if: success()
+        run: |
+          echo "✅ Gmail sync completed successfully!"
+          echo "Latest data pushed to repository"
