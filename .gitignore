@@ -1,0 +1,30 @@
+# Logs and temp data
+*.log
+*_log.json
+*_report.txt
+
+# Debug / scratch files
+encoded.txt
+test.txt
+rfc_email*.txt
+html_email.txt
+full_sig_email.txt
+raw_msg.json
+extracted_signature.html
+clean_signature.html
+
+# Data exports
+sent_ids.*
+sent_summary.txt
+contact_names.json
+needs_followup.json
+followup_report.txt
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+.env
